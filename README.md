@@ -3600,23 +3600,933 @@ PERCENTILE_CONT()
 JSONB
 ```
 
+# PostgreSQL Basics — Beginner Roadmap
+
+If you're starting PostgreSQL from zero, learn it in this order.
+
+## 1. What is PostgreSQL?
+
+PostgreSQL is an **open-source relational/object-relational database** used to store and query structured data.
+
+Example:
+
+```text
+Application
+    ↓
+PostgreSQL
+    ↓
+Tables
+ ├── users
+ ├── products
+ └── orders
+```
+
+You interact with PostgreSQL primarily using **SQL**.
+
 ---
 
-# 🎯 Interview Priority
+# 2. PostgreSQL Architecture Basics
 
-If you have limited preparation time, study these **first**:
+Understand these terms first:
 
-| Priority     | Problems            |
-| ------------ | ------------------- |
-| 🔴 Must know | 1, 2, 3, 5, 6, 7, 8 |
-| 🔴 Must know | 9, 10, 12, 13, 14   |
-| 🔴 Must know | 16, 17, 18, 20      |
-| 🟠 Advanced  | 21, 23, 24, 25, 27  |
-| 🟠 Advanced  | 31, 32, 35, 37, 38  |
-| 🟠 Advanced  | 41, 43, 44, 45      |
-| 🔥 FAANG     | 46, 47, 48, 49, 50  |
+```text
+PostgreSQL Server
+      │
+      ├── Database
+      │      │
+      │      ├── Schema
+      │      │      │
+      │      │      ├── Table
+      │      │      │    ├── Rows
+      │      │      │    └── Columns
+      │      │      │
+      │      │      ├── View
+      │      │      └── Function
+      │      │
+      │      └── Extensions
+      │
+      └── Users / Roles
+```
 
-The original prompt also requires at least **50 SQL coding questions**, **20 realistic product-company scenarios**, **15 performance/optimization questions**, and substantial coverage of transactions, system design, and PostgreSQL-specific functionality. 
+### Important terminology
+
+| Term       | Meaning                        |
+| ---------- | ------------------------------ |
+| Server     | PostgreSQL database service    |
+| Database   | Container for database objects |
+| Schema     | Namespace inside a database    |
+| Table      | Stores structured data         |
+| Row        | One record                     |
+| Column     | Attribute of a record          |
+| Role       | User/group with permissions    |
+| Index      | Helps speed up searches        |
+| Constraint | Enforces data rules            |
+
+---
+
+# 3. Connect to PostgreSQL
+
+Using `psql`:
+
+```bash
+psql -U postgres
+```
+
+Connect to a specific database:
+
+```bash
+psql -U postgres -d mydb
+```
+
+Common commands:
+
+```sql
+\l
+```
+
+List databases.
+
+```sql
+\c mydb
+```
+
+Connect to database.
+
+```sql
+\dt
+```
+
+List tables.
+
+```sql
+\d users
+```
+
+Describe a table.
+
+```sql
+\du
+```
+
+List roles/users.
+
+```sql
+\q
+```
+
+Exit PostgreSQL.
+
+---
+
+# 4. Create a Database
+
+```sql
+CREATE DATABASE ecommerce;
+```
+
+Connect:
+
+```sql
+\c ecommerce
+```
+
+Delete:
+
+```sql
+DROP DATABASE ecommerce;
+```
+
+⚠️ `DROP DATABASE` permanently removes the database.
+
+---
+
+# 5. Create a Table
+
+```sql
+CREATE TABLE users (
+    id INTEGER,
+    name VARCHAR(100),
+    email VARCHAR(255),
+    age INTEGER
+);
+```
+
+Insert data:
+
+```sql
+INSERT INTO users (id, name, email, age)
+VALUES
+(1, 'Hari', 'hari@example.com', 30),
+(2, 'John', 'john@example.com', 28);
+```
+
+---
+
+# 6. Read Data — SELECT
+
+Get everything:
+
+```sql
+SELECT *
+FROM users;
+```
+
+Specific columns:
+
+```sql
+SELECT name, email
+FROM users;
+```
+
+---
+
+# 7. WHERE
+
+Filter records:
+
+```sql
+SELECT *
+FROM users
+WHERE age > 25;
+```
+
+Multiple conditions:
+
+```sql
+SELECT *
+FROM users
+WHERE age > 25
+AND name = 'Hari';
+```
+
+Using `OR`:
+
+```sql
+SELECT *
+FROM users
+WHERE age > 25
+OR name = 'Hari';
+```
+
+---
+
+# 8. ORDER BY
+
+Ascending:
+
+```sql
+SELECT *
+FROM users
+ORDER BY age ASC;
+```
+
+Descending:
+
+```sql
+SELECT *
+FROM users
+ORDER BY age DESC;
+```
+
+---
+
+# 9. LIMIT
+
+Get first 10 records:
+
+```sql
+SELECT *
+FROM users
+LIMIT 10;
+```
+
+---
+
+# 10. DISTINCT
+
+Remove duplicates:
+
+```sql
+SELECT DISTINCT age
+FROM users;
+```
+
+---
+
+# 11. UPDATE
+
+```sql
+UPDATE users
+SET age = 31
+WHERE id = 1;
+```
+
+**Always be careful with `UPDATE` without `WHERE`.**
+
+```sql
+UPDATE users
+SET age = 31;
+```
+
+This updates **every row**.
+
+---
+
+# 12. DELETE
+
+Delete one record:
+
+```sql
+DELETE FROM users
+WHERE id = 1;
+```
+
+Delete all rows:
+
+```sql
+DELETE FROM users;
+```
+
+The table still exists.
+
+---
+
+# 13. Data Types
+
+Learn these first:
+
+### Numbers
+
+```sql
+INTEGER
+BIGINT
+NUMERIC
+DECIMAL
+REAL
+DOUBLE PRECISION
+```
+
+### Text
+
+```sql
+TEXT
+VARCHAR
+CHAR
+```
+
+### Boolean
+
+```sql
+BOOLEAN
+```
+
+Example:
+
+```sql
+is_active BOOLEAN
+```
+
+### Date/time
+
+```sql
+DATE
+TIME
+TIMESTAMP
+TIMESTAMPTZ
+```
+
+### Other important PostgreSQL types
+
+```sql
+UUID
+JSONB
+ARRAY
+BYTEA
+ENUM
+```
+
+---
+
+# 14. Constraints
+
+Constraints enforce rules on your data.
+
+## PRIMARY KEY
+
+```sql
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    name TEXT
+);
+```
+
+The ID must be:
+
+```text
+Unique
+NOT NULL
+```
+
+---
+
+## NOT NULL
+
+```sql
+name TEXT NOT NULL
+```
+
+The column cannot contain NULL.
+
+---
+
+## UNIQUE
+
+```sql
+email TEXT UNIQUE
+```
+
+Two users cannot have the same email.
+
+---
+
+## DEFAULT
+
+```sql
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+```
+
+If you don't provide a value, PostgreSQL generates one.
+
+---
+
+## CHECK
+
+```sql
+age INTEGER CHECK (age >= 18)
+```
+
+---
+
+# 15. Foreign Key
+
+Suppose we have:
+
+```text
+users
+  │
+  │ id
+  ↓
+orders
+  │
+  │ user_id
+```
+
+Create:
+
+```sql
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    name TEXT NOT NULL
+);
+```
+
+Then:
+
+```sql
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id),
+    amount NUMERIC
+);
+```
+
+Now `orders.user_id` references `users.id`.
+
+---
+
+# 16. Relationships
+
+You should understand three basic relationships.
+
+### One-to-One
+
+```text
+User ─── Profile
+```
+
+### One-to-Many
+
+```text
+User
+ ├── Order
+ ├── Order
+ └── Order
+```
+
+Most common in applications.
+
+### Many-to-Many
+
+```text
+Students
+   ↕
+Student_Courses
+   ↕
+Courses
+```
+
+Usually implemented using a **junction/association table**.
+
+---
+
+# 17. SQL Joins
+
+This is extremely important.
+
+Suppose:
+
+```text
+users
+orders
+```
+
+### INNER JOIN
+
+Returns matching rows.
+
+```sql
+SELECT
+    u.name,
+    o.amount
+FROM users u
+INNER JOIN orders o
+    ON u.id = o.user_id;
+```
+
+### LEFT JOIN
+
+Returns all users and matching orders.
+
+```sql
+SELECT
+    u.name,
+    o.amount
+FROM users u
+LEFT JOIN orders o
+    ON u.id = o.user_id;
+```
+
+Also learn:
+
+```text
+INNER JOIN
+LEFT JOIN
+RIGHT JOIN
+FULL OUTER JOIN
+CROSS JOIN
+SELF JOIN
+```
+
+---
+
+# 18. Aggregate Functions
+
+Learn:
+
+```text
+COUNT()
+SUM()
+AVG()
+MIN()
+MAX()
+```
+
+Example:
+
+```sql
+SELECT COUNT(*)
+FROM users;
+```
+
+Average:
+
+```sql
+SELECT AVG(age)
+FROM users;
+```
+
+---
+
+# 19. GROUP BY
+
+Example:
+
+```sql
+SELECT age, COUNT(*)
+FROM users
+GROUP BY age;
+```
+
+Result conceptually:
+
+```text
+age    count
+----   -----
+25       5
+30       8
+35       3
+```
+
+---
+
+# 20. HAVING
+
+`WHERE` filters rows **before grouping**.
+
+`HAVING` filters groups **after grouping**.
+
+Example:
+
+```sql
+SELECT age, COUNT(*)
+FROM users
+GROUP BY age
+HAVING COUNT(*) > 5;
+```
+
+Remember:
+
+```text
+WHERE
+  ↓
+GROUP BY
+  ↓
+HAVING
+```
+
+---
+
+# 21. LIKE
+
+Search patterns:
+
+```sql
+SELECT *
+FROM users
+WHERE name LIKE 'Har%';
+```
+
+Meaning:
+
+```text
+Har...
+```
+
+PostgreSQL also provides:
+
+```sql
+ILIKE
+```
+
+for case-insensitive pattern matching.
+
+```sql
+SELECT *
+FROM users
+WHERE name ILIKE 'hari%';
+```
+
+---
+
+# 22. IN
+
+Instead of:
+
+```sql
+WHERE age = 20
+OR age = 25
+OR age = 30
+```
+
+use:
+
+```sql
+WHERE age IN (20, 25, 30);
+```
+
+---
+
+# 23. BETWEEN
+
+```sql
+SELECT *
+FROM users
+WHERE age BETWEEN 20 AND 30;
+```
+
+---
+
+# 24. NULL Handling
+
+Incorrect:
+
+```sql
+WHERE email = NULL
+```
+
+Correct:
+
+```sql
+WHERE email IS NULL
+```
+
+Not null:
+
+```sql
+WHERE email IS NOT NULL
+```
+
+Also learn:
+
+```sql
+COALESCE()
+NULLIF()
+```
+
+Example:
+
+```sql
+SELECT COALESCE(phone, 'Not Available')
+FROM users;
+```
+
+---
+
+# 25. Aliases
+
+Table alias:
+
+```sql
+SELECT u.name
+FROM users AS u;
+```
+
+Column alias:
+
+```sql
+SELECT
+    name AS username
+FROM users;
+```
+
+Aliases make complex queries easier to read.
+
+---
+
+# 26. Transactions
+
+Basic transaction:
+
+```sql
+BEGIN;
+
+UPDATE accounts
+SET balance = balance - 100
+WHERE id = 1;
+
+UPDATE accounts
+SET balance = balance + 100
+WHERE id = 2;
+
+COMMIT;
+```
+
+If something goes wrong:
+
+```sql
+ROLLBACK;
+```
+
+Learn:
+
+```text
+BEGIN
+COMMIT
+ROLLBACK
+SAVEPOINT
+```
+
+---
+
+# 27. Index Basics
+
+Suppose:
+
+```sql
+SELECT *
+FROM users
+WHERE email = 'hari@example.com';
+```
+
+Create an index:
+
+```sql
+CREATE INDEX idx_users_email
+ON users(email);
+```
+
+The index can make lookups faster.
+
+But indexes aren't free.
+
+They consume:
+
+```text
+Storage
++
+Memory/cache
++
+Write/update overhead
+```
+
+---
+
+# 28. Sequences and Identity Columns
+
+PostgreSQL can generate IDs automatically.
+
+Modern approach:
+
+```sql
+CREATE TABLE users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY,
+    name TEXT
+);
+```
+
+Then:
+
+```sql
+INSERT INTO users (name)
+VALUES ('Hari');
+```
+
+PostgreSQL generates the ID.
+
+You should understand both:
+
+```text
+IDENTITY
+SERIAL
+```
+
+but prefer understanding modern `IDENTITY` for new designs.
+
+---
+
+# 29. PostgreSQL Functions
+
+Example:
+
+```sql
+CREATE FUNCTION add_numbers(a INTEGER, b INTEGER)
+RETURNS INTEGER
+LANGUAGE SQL
+AS $$
+    SELECT a + b;
+$$;
+```
+
+Use:
+
+```sql
+SELECT add_numbers(10, 20);
+```
+
+Result:
+
+```text
+30
+```
+
+---
+
+# 30. PostgreSQL Basics — What to Learn Next
+
+Your beginner → advanced progression should be:
+
+```text
+POSTGRESQL
+│
+├── 1. Database & Schema
+│
+├── 2. Tables
+│
+├── 3. Data Types
+│
+├── 4. INSERT
+│
+├── 5. SELECT
+│
+├── 6. WHERE
+│
+├── 7. ORDER BY
+│
+├── 8. LIMIT / OFFSET
+│
+├── 9. UPDATE
+│
+├── 10. DELETE
+│
+├── 11. Constraints
+│
+├── 12. Primary Key
+│
+├── 13. Foreign Key
+│
+├── 14. Relationships
+│
+├── 15. JOINs
+│
+├── 16. GROUP BY
+│
+├── 17. HAVING
+│
+├── 18. Subqueries
+│
+├── 19. CTEs
+│
+├── 20. Window Functions
+│
+├── 21. Transactions
+│
+├── 22. ACID
+│
+├── 23. MVCC
+│
+├── 24. Indexes
+│
+├── 25. EXPLAIN
+│
+├── 26. EXPLAIN ANALYZE
+│
+├── 27. VACUUM
+│
+├── 28. Autovacuum
+│
+├── 29. Query Optimization
+│
+├── 30. JSONB
+│
+├── 31. Partitioning
+│
+├── 32. Replication
+│
+└── 33. PostgreSQL System Design
+```
+
+
+
 
 
 
